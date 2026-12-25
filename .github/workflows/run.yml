@@ -2,7 +2,7 @@ name: 刷步数
 
 on:
   schedule:
-    - cron: '22 8,10,12 * * *'
+    - cron: '22 8,12 * * *'
   workflow_dispatch:
 
 # 使用 GitHub 自动提供的 token 提交数据，不依赖会过期的 PAT
