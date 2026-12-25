@@ -2,8 +2,12 @@ name: 刷步数
 
 on:
   schedule:
-    - cron: '57 10,12,14 * * *'
+    - cron: '22 8,10,12 * * *'
   workflow_dispatch:
+
+# 使用 GitHub 自动提供的 token 提交数据，不依赖会过期的 PAT
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -12,8 +16,6 @@ jobs:
     steps:
       - name: Checkout codes
         uses: actions/checkout@v5
-        with:
-          token: ${{ secrets.PAT }} #此处PAT需要申请，教程详见：README
       - name: Update system and install zsh
         run: |
           sudo -E apt-get -qq update
@@ -36,6 +38,11 @@ jobs:
         run: |
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add .
+          git add encrypted_tokens.data
+          # 没配置 AES_KEY 时 token 文件不会变，没有东西可提交，直接正常结束
+          if git diff --cached --quiet; then
+            echo "token 数据没有变化，跳过提交"
+            exit 0
+          fi
           git commit -m "persist tokens trigger by ${{ github.event_name }}"
           git push origin master
